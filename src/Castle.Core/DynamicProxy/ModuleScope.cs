@@ -560,12 +560,24 @@ namespace Castle.DynamicProxy
 		internal virtual TypeBuilder DefineType(bool inSignedModulePreferably, string name, TypeAttributes flags)
 		{
 			var module = ObtainDynamicModule(disableSignedModule == false && inSignedModulePreferably);
-			return module.DefineType(name, flags);
+			// `ModuleBuilder.DefineType` is not thread-safe. Serialize concurrent callers so that
+			// parallel proxy generation cannot produce types with corrupt metadata (e.g. invalid
+			// generic constraints that surface later as `VerificationException` at call time).
+			lock (moduleLocker)
+			{
+				return module.DefineType(name, flags);
+			}
 		}
 
 		internal virtual Type BuildType(TypeBuilder typeBuilder)
 		{
-			return typeBuilder.CreateTypeInfo()!;
+			// `TypeBuilder.CreateTypeInfo` finalizes metadata on the backing `ModuleBuilder`, which
+			// is not thread-safe. Share the same lock as `DefineType` so emit operations on a given
+			// scope are fully serialized.
+			lock (moduleLocker)
+			{
+				return typeBuilder.CreateTypeInfo()!;
+			}
 		}
 	}
 }

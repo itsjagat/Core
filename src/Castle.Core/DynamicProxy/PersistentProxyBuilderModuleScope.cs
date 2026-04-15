@@ -85,7 +85,9 @@ namespace Castle.DynamicProxy
 
 		internal override Type BuildType(TypeBuilder typeBuilder)
 		{
-			Type type = typeBuilder.CreateTypeInfo();
+			// Delegate to `base.BuildType` so that `TypeBuilder.CreateTypeInfo` is called under
+			// the same emit lock used by `ModuleScope.DefineType` / `BuildType`.
+			Type type = base.BuildType(typeBuilder);
 			var typeName = type.FullName!;
 
 			if (IsAuxiliaryType(typeName) == false)

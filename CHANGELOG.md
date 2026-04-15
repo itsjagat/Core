@@ -14,6 +14,7 @@ Enhancements:
 - Dependencies were updated
 
 Bugfixes:
+- Rare `VerificationException` ("type argument violates the constraint") from proxies generated under parallel use of `ProxyGenerator`, caused by unsynchronized `ModuleBuilder.DefineType` / `TypeBuilder.CreateTypeInfo` calls in `ModuleScope` (@itsjagat, #NNN)
 - `InvalidProgramException` when proxying `MemoryStream` with .NET 7 (@stakx, #651)
 - `invocation.MethodInvocationTarget` throws `ArgumentNullException` for default interface method (@stakx, #684)
 - `DynamicProxyException` ("duplicate element") when type to proxy contains members whose names differ only in case (@stakx, #691)
